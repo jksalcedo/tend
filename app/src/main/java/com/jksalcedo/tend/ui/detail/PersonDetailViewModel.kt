@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class PersonDetailViewModel(
     observePersonUseCase: ObservePersonUseCase,
@@ -91,9 +92,9 @@ class PersonDetailViewModel(
     val checkInHistory: StateFlow<List<CheckInRecord>> = (personId?.let { historyRepository.getHistoryForPerson(it) } ?: flowOf(emptyList()))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun checkIn(interactionType: InteractionType? = null, note: String? = null) {
+    fun checkIn(date: LocalDate, interactionTypes: Set<InteractionType>, note: String?) {
         val id = personId ?: return
-        viewModelScope.launch { checkInUseCase(id, interactionType, note) }
+        viewModelScope.launch { checkInUseCase(id, date, interactionTypes, note) }
     }
 
     fun deleteCheckInRecord(recordId: Long) {

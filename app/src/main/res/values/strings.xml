@@ -69,7 +69,7 @@
     <string name="person_detail_add_note_placeholder">Add a note…</string>
     <string name="person_detail_save_note_content_description">Save note</string>
     <string name="person_detail_no_notes_yet">No notes yet</string>
-    <string name="person_detail_mark_as_contacted">Mark as contacted</string>
+    <string name="person_detail_log_interaction">Log interaction</string>
     <string name="person_detail_note_options_content_description">Note Options</string>
     <string name="person_detail_edit_note">Edit note</string>
     <string name="person_detail_delete_note">Delete note</string>

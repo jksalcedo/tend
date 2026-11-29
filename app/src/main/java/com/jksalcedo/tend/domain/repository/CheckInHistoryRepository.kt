@@ -8,7 +8,7 @@ interface CheckInHistoryRepository {
     suspend fun recordCheckIn(
         personId: Long,
         timestamp: Long,
-        interactionType: InteractionType? = null,
+        interactionTypes: Set<InteractionType> = emptySet(),
         note: String? = null
     )
     fun getUniquePeopleCheckedInCountSince(sinceTimestamp: Long): Flow<Int>

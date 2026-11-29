@@ -88,7 +88,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.util.concurrent.TimeUnit
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -396,8 +399,8 @@ fun PersonDetailScreen(
     if (showLogInteractionSheet) {
         LogInteractionBottomSheet(
             onDismissRequest = { showLogInteractionSheet = false },
-            onLogInteraction = { type, note ->
-                viewModel.checkIn(type, note)
+            onLogInteraction = { date, types, note ->
+                viewModel.checkIn(date, types, note)
             }
         )
     }
@@ -505,7 +508,7 @@ fun PersonDetailScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        stringResource(R.string.person_detail_mark_as_contacted),
+                        stringResource(R.string.person_detail_log_interaction),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -587,8 +590,10 @@ fun PersonDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (p.lastContactedAt > 0) {
-                        val daysAgo = TimeUnit.MILLISECONDS
-                            .toDays(System.currentTimeMillis() - p.lastContactedAt)
+                        val daysAgo = ChronoUnit.DAYS.between(
+                            Instant.ofEpochMilli(p.lastContactedAt).atZone(ZoneId.systemDefault()).toLocalDate(),
+                            LocalDate.now()
+                        ).coerceAtLeast(0)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = when (daysAgo) {
@@ -1289,7 +1294,7 @@ fun InteractionHistorySection(
         )
     } else {
         val dateFormat = SimpleDateFormat(
-            "MMM d, yyyy 'at' h:mm a",
+            "MMM d, yyyy",
             LocalLocale.current.platformLocale
         )
         history.forEach { record ->
@@ -1308,9 +1313,9 @@ fun InteractionHistorySection(
                         .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val type = record.interactionType
-                        ?: com.jksalcedo.tend.domain.model.InteractionType.OTHER
-                    val icon = getInteractionIcon(type)
+                    val types = record.interactionTypes.sortedBy { it.ordinal }
+                    val methodLabel = if (types.isEmpty()) "Check-in"
+                        else types.joinToString(" • ") { it.displayName }
 
                     Box(
                         modifier = Modifier
@@ -1320,8 +1325,9 @@ fun InteractionHistorySection(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = icon,
-                            contentDescription = type.displayName,
+                            imageVector = if (types.size == 1) getInteractionIcon(types.single())
+                                else Icons.Default.CheckCircle,
+                            contentDescription = null,
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -1330,19 +1336,16 @@ fun InteractionHistorySection(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = type.displayName,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = dateFormat.format(Date(record.timestamp)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = methodLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = dateFormat.format(Date(record.timestamp)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         if (!record.note.isNullOrEmpty()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

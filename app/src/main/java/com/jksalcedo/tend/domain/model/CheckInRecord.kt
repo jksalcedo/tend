@@ -4,6 +4,6 @@ data class CheckInRecord(
     val id: Long = 0,
     val personId: Long,
     val timestamp: Long,
-    val interactionType: InteractionType? = null,
+    val interactionTypes: Set<InteractionType> = emptySet(),
     val note: String? = null
 )
