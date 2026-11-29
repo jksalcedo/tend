@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build My Debug APK
 
 on:
   push:
@@ -14,6 +14,7 @@ jobs:
   build-debug:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -25,8 +26,16 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Install Android SDK 37
-        run: sdkmanager "platforms;android-37"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
+
+      - name: Verify Android SDK
+        run: |
+          command -v sdkmanager
+          sdkmanager --version
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar"
 
       - name: Build debug APK
         run: |
