@@ -1,6 +1,6 @@
 # Repository state
 
-Branch: . Inspected implementation baseline: . The documentation commit is recorded in Git history.
+Branch: `feature/log-interaction`. Inspected implementation baseline: `aed9565c7614140312b7a9bc48dc20cc71f0942c`. The documentation commit is recorded in Git history.
 
 This branch adds backdated interactions, multiple methods, and same-day merging. Its backup export remains connection-only. The working debug workflow coexists with an older failing workflow.
 
