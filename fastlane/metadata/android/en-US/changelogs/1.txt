@@ -3,3 +3,4 @@
 - Organize: Search bar, custom tags, and a new Archive screen.
 - Profiles: Manage notes, dates, and smart social links in-app.
 - Data: JSON Import/Export backups.
+- Log interactions for past dates, select multiple contact methods, and combine same-day interactions into one record.

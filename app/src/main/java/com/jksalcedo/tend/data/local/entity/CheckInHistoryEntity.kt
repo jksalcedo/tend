@@ -25,6 +25,7 @@ data class CheckInHistoryEntity(
     val id: Long = 0,
     val personId: Long,
     val timestamp: Long,
+    // Legacy single enum name or comma-separated enum names for a daily log.
     val interactionType: String? = null,
     val note: String? = null
 )

@@ -7,6 +7,8 @@ import com.jksalcedo.tend.domain.model.InteractionType
 import com.jksalcedo.tend.domain.repository.CheckInHistoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.ZoneId
 
 class CheckInHistoryRepositoryImpl(
     private val dao: CheckInHistoryDao
@@ -14,16 +16,20 @@ class CheckInHistoryRepositoryImpl(
     override suspend fun recordCheckIn(
         personId: Long,
         timestamp: Long,
-        interactionType: InteractionType?,
+        interactionTypes: Set<InteractionType>,
         note: String?
     ) {
-        dao.insertCheckIn(
+        val zone = ZoneId.systemDefault()
+        val day = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate()
+        dao.mergeDailyLog(
             CheckInHistoryEntity(
                 personId = personId,
                 timestamp = timestamp,
-                interactionType = interactionType?.name,
+                interactionType = InteractionType.encode(interactionTypes),
                 note = note
-            )
+            ),
+            start = day.atStartOfDay(zone).toInstant().toEpochMilli(),
+            end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         )
     }
 
@@ -38,7 +44,7 @@ class CheckInHistoryRepositoryImpl(
                     id = entity.id,
                     personId = entity.personId,
                     timestamp = entity.timestamp,
-                    interactionType = InteractionType.fromString(entity.interactionType),
+                    interactionTypes = InteractionType.decode(entity.interactionType),
                     note = entity.note
                 )
             }
