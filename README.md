@@ -31,6 +31,12 @@ with friends, family, and loved ones.
 - **Person details** — View contact info and relationship context at a glance
 - **Offline-first** — Data stays on your device
 
+## Interaction logging preview
+
+Choose **Log interaction** for a connection. Select the date and any contact methods, then optionally add a note. Saving again for the same connection and local day combines the methods into one entry.
+
+The [Issue-25 APK](https://github.com/amanfucci/tend/releases/tag/Issue-25) builds this feature line. This branch's JSON export covers connections. The [automatic daily backup branch](https://github.com/amanfucci/tend/tree/feature/automatic-daily-backup) also saves interaction history.
+
 ## Tech stack
 
 - Kotlin
